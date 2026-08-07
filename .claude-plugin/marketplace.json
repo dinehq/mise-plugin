@@ -1,0 +1,11 @@
+{
+  "name": "mise-plugin",
+  "owner": { "name": "Xiao Du", "url": "https://mise.work" },
+  "plugins": [
+    {
+      "name": "mise",
+      "source": "./",
+      "description": "Mise task management for teams: MCP server and agent skill."
+    }
+  ]
+}

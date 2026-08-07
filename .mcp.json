@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "mise": {
+      "type": "http",
+      "url": "https://api.mise.work/mcp"
+    }
+  }
+}
