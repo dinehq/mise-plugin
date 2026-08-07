@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "mise",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Mise task management for teams: MCP server and agent skill.",
   "author": { "name": "Xiao Du", "url": "https://mise.work" },
   "homepage": "https://mise.work",
