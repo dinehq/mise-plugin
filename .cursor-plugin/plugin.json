@@ -1,0 +1,11 @@
+{
+  "name": "mise",
+  "version": "1.0.0",
+  "description": "Mise task management for teams: MCP server and agent skill.",
+  "author": { "name": "Xiao Du", "url": "https://mise.work" },
+  "homepage": "https://mise.work",
+  "repository": "https://github.com/dinehq/mise-plugin",
+  "license": "MIT",
+  "keywords": ["mise", "tasks", "mcp"],
+  "logo": "assets/mise.svg"
+}

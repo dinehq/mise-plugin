@@ -46,8 +46,10 @@ The MCP server at `https://api.mise.work/mcp` uses OAuth. Your client runs the s
 plugin.json             Agent Plugins manifest
 mcp.json                Agent Plugins MCP config (streamable-http)
 skills/mise/            Skill teaching agents Mise conventions
+assets/mise.svg         Mise mark used as the plugin icon
 .claude-plugin/         Claude Code plugin and marketplace manifests
 .codex-plugin/          Codex plugin manifest
+.cursor-plugin/         Cursor plugin manifest (adds logo)
 .agents/plugins/        Codex marketplace catalog
 .mcp.json               Claude Code and Codex MCP config
 gemini-extension.json   Gemini CLI extension manifest

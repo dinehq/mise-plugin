@@ -13,6 +13,9 @@
     "displayName": "Mise",
     "shortDescription": "Team task management with the Mise MCP server",
     "category": "Productivity",
-    "websiteURL": "https://mise.work"
+    "websiteURL": "https://mise.work",
+    "brandColor": "#000000",
+    "logo": "./assets/mise.svg",
+    "composerIcon": "./assets/mise.svg"
   }
 }
