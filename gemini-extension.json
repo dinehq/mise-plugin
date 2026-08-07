@@ -1,0 +1,10 @@
+{
+  "name": "mise",
+  "version": "1.0.0",
+  "description": "Mise task management for teams: MCP server and agent skill.",
+  "mcpServers": {
+    "mise": {
+      "httpUrl": "https://api.mise.work/mcp"
+    }
+  }
+}
