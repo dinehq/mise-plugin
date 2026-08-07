@@ -1,6 +1,6 @@
 {
   "name": "mise",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Mise task management for teams: MCP server and agent skill.",
   "mcpServers": {
     "mise": {
