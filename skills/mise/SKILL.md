@@ -1,47 +1,40 @@
 ---
 name: mise
-description: Manage tasks, subtasks, projects, and team status in Mise. Use when the user asks to create, update, search, or report on Mise tasks or projects, or shares a mise.work link.
+description: Manage tasks, subtasks, projects, project documents, and team status in Mise. Use when the user asks about work in Mise or shares a mise.work task link.
 ---
 
 # Mise
 
-Mise is a team task manager. All tools live on the Mise MCP server and act as the authenticated user.
+The Mise MCP tools act as the signed-in user. Use IDs from Mise links, tool results, or the current conversation. Never invent IDs.
 
-## Ground rules
+## Find the right work
 
-- Never invent IDs. Task, subtask, project, and user IDs come from list, search, and get tools.
-- To act on a task the user names by title ("mark Add Luma link done"), find its ID with `search_tasks` first. If more than one task matches, ask which one before writing.
-- Creating a task requires a projectId from `list_projects`. Assigning requires an assigneeId from `list_team_members`.
-- Before updating, toggling, or removing a subtask, call `get_task` to see subtask IDs.
+- For a `https://mise.work/task/<taskId>` link, pass its ID to `get_task`. Include the task link when reporting results.
+- For a task named by title, use `search_tasks` with a nonempty keyword. Narrow by project or assignee if known. Resolve ambiguous matches before writing.
+- Use `list_my_tasks` for the user's assignments. It shows open tasks due today first, then groups the rest by project. Use `get_team_overview` for team workload.
+- Use `list_projects` to resolve a project name and `list_project_tasks` for its board without a search keyword. Use `list_team_members` to resolve assignees and mentions.
+- Use `get_project_context` for project documents and their IDs, task summaries, and recent Slack, GitHub, and Figma activity. Use `read_url` for a public web page the user wants you to read.
 
-## Reading
+## Status and dates
 
-- `list_my_tasks`: the user's assigned tasks, due-first. Start here for "what's on my plate". Accepts optional `status`, `projectId`, and `includeArchived` filters.
-- `get_team_overview`: every team member with their active tasks. Start here for team status.
-- `list_project_tasks`: all tasks in one project grouped by status. Use for "show me project X"; no keyword needed.
-- `search_tasks`: keyword search with status, assignee, and project filters. Requires a non-empty query.
-- `get_task`: full detail for one task, including subtask IDs and comments.
-- `get_project_context`: project documents, task summary, recent Slack and GitHub activity.
-- `read_url`: fetch the text of a web page the user shares.
+- Use lowercase `todo`, `progress`, `review`, and `done`. A task update takes a single status, such as `{"status":"review"}`. Filters on `list_my_tasks`, `list_project_tasks`, and `search_tasks` take an array, such as `{"status":["progress","review"]}`.
+- Pass `dueDate` as a calendar date in `YYYY-MM-DD` format. Use the organization's time zone to interpret "today" and overdue work. Keep date-only values unchanged across time zones.
+- Tasks completed before today are archived by default. For history or overall output, set `includeArchived` to `true` on `list_my_tasks`, `list_project_tasks`, or `get_project_context`.
 
-## Writing
+## Change tasks
 
-- `manage_task`: create, update, comment on, archive, or delete one task.
-- `manage_subtask`: add, update, toggle, or remove one subtask.
-- `batch_update_tasks` and `batch_manage_subtasks`: the same operations across many items in one call. Prefer these over repeated single calls.
-- `manage_project`: create, update, archive, or unarchive a project, including its Slack, GitHub, and Figma bindings.
-- `manage_project_document`: maintain the project knowledge base (plans, requirements, notes).
+- Use `manage_task` to create, update, comment, archive, or delete. Creation needs a title and `projectId`. Omitting `assigneeId` on creation assigns the task to the signed-in user.
+- On update, send only the requested fields. Use `"none"` to clear `assigneeId` or `dueDate`. To finish a task, update its status to `done`. Archive marks it done and backdates completion to remove it from the active board immediately.
+- For comments, use `@[Name](userId)` when the user wants to notify a teammate.
+- Call `get_task` for comments and before changing an existing subtask. It returns each `subtaskId` and completion state. Use `manage_subtask` to add, update, toggle, or remove. Toggle only when the current state differs from the requested state.
+- Use `batch_update_tasks` for field updates across tasks and `batch_manage_subtasks` for multiple operations on one parent task. Both can partially succeed. Check each result and avoid replaying successful operations, especially toggles.
+- Confirm before permanent deletion. Check the server's response before reporting success.
 
-## Update semantics
+## Change projects
 
-- Updates change only the fields you pass; omitted fields keep their values.
-- Pass `"none"` as `dueDate` or `assigneeId` to clear them.
-- Update responses report each change as old->new; check they match what the user asked before reporting success.
-- Archive hides a task from active listings but keeps it and its history. Delete is permanent. Confirm with the user before deleting; other writes act immediately.
-
-## Conventions
-
-- Task statuses are TODO, PROGRESS, REVIEW, DONE.
-- Every task has a page at `https://mise.work/task/<taskId>`. Include the link when reporting a task to the user.
-- Tasks completed before today count as archived and are excluded from listings by default; pass includeArchived when asked about history or overall output.
-- Due dates bucket by Beijing time.
+- Use `manage_project` to create, update, archive, or unarchive. Project updates require the project creator or an organization admin.
+- To change individual links, set `action` to `update` and pass arrays in the appropriate fields.
+  - For GitHub, use `addGithubRepoUrls` or `removeGithubRepoUrls` with URLs or `owner/repo` names.
+  - For Figma, use `addFigmaFileKeys` or `removeFigmaFileKeys` with file URLs or keys. Preserve a supplied `node-id` to pin the canvas.
+- Only send `githubRepoUrls` or `figmaFileKeys` when replacing the entire corresponding list. An empty array unlinks everything in that list. Use `slackChannelId` to bind a Slack channel or an empty string to unlink it.
+- Use `manage_project_document` with `projectId` and a title to create a document. Use the `documentId` from `get_project_context` to update or delete an existing document.
